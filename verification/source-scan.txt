@@ -1,0 +1,13 @@
+Rado/Basic.lean: 97 lines, 0 prohibited tokens
+Rado/Deficit.lean: 97 lines, 0 prohibited tokens
+Rado/EnlargedUnion.lean: 172 lines, 0 prohibited tokens
+Rado/FinalInequality.lean: 146 lines, 0 prohibited tokens
+Rado/FourDirections.lean: 125 lines, 0 prohibited tokens
+Rado/Geometry.lean: 108 lines, 0 prohibited tokens
+Rado/Main.lean: 105 lines, 0 prohibited tokens
+Rado/Measure/Area.lean: 23 lines, 0 prohibited tokens
+Rado/Normalize.lean: 80 lines, 0 prohibited tokens
+Rado/Penalty.lean: 75 lines, 0 prohibited tokens
+Rado/Selection.lean: 122 lines, 0 prohibited tokens
+Rado.lean: 12 lines, 0 prohibited tokens
+12 Lean files, 0 prohibited tokens in total
