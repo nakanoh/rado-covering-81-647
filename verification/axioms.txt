@@ -1,0 +1,6 @@
+'RadoCoveringProblem.covering_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RadoCoveringProblem.unionArea_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RadoCoveringProblem.rado_covering_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RadoCoveringProblem.maxDisjointArea_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RadoCoveringProblem.rado_covering_problem_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RadoCoveringProblem.relative_improvement' depends on axioms: [propext, Classical.choice, Quot.sound]
