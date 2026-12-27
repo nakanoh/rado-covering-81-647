@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check tracked Lean sources for prohibited tokens
+        run: |
+          set -euo pipefail
+          git ls-files --error-unmatch -- '*.lean'
+          pattern='sorry|admit|native_decide|unsafe|axiom|sorryAx|implemented_by|extern'
+          if LC_ALL=C git grep -n -a -E -w "$pattern" -- '*.lean'; then
+            echo '::error::Prohibited token in a Lean source file.'
+            exit 1
+          else
+            # Only status 1 means that grep found no matches.
+            status=$?
+            [[ "$status" == 1 ]] || exit "$status"
+          fi
+
+      - name: Set up Lean and fetch the Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: 'true'
+          build: 'false'
+
+      - name: Build with warnings treated as errors
+        run: |
+          set -euo pipefail
+          lake --wfail build
+
+      - name: Verify the axiom sets of all six public theorems
+        run: |
+          set -euo pipefail
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          lake env lean Rado.lean | tee "$log"
+          python3 - "$log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          pending = {
+              "covering_budget",
+              "unionArea_budget",
+              "rado_covering_closed",
+              "maxDisjointArea_lower",
+              "rado_covering_problem_lower_bound",
+              "relative_improvement",
+          }
+          standard = {"propext", "Classical.choice", "Quot.sound"}
+          report = re.compile(r"'RadoCoveringProblem\.(\w+)' depends on axioms:\s*\[([^\]]*)\]")
+          for line in Path(sys.argv[1]).read_text().splitlines():
+              if not line.strip():
+                  continue
+              match = report.fullmatch(line.strip())
+              if not match:
+                  sys.exit(f"Unexpected Lean output: {line}")
+              name, dependencies = match.groups()
+              if name not in pending:
+                  sys.exit(f"Unknown or duplicate theorem: {name}")
+              axioms = [item.strip() for item in dependencies.split(",")]
+              if len(axioms) != len(standard) or set(axioms) != standard:
+                  sys.exit(f"Unexpected axioms for {name}: {dependencies}")
+              pending.remove(name)
+          if pending:
+              sys.exit(f"Missing axiom reports: {sorted(pending)}")
+          print("Verified all six theorems against the three standard axioms.")
+          PY
