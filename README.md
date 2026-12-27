@@ -1,76 +1,78 @@
-# Radó の被覆問題の下界 81/647
+[日本語 README](README.ja.md)
 
-有限個の軸平行な閉正方形から、**辺や頂点でも接触しない**部分族を選びます。選択面積の和は、元の和集合のルベーグ面積の少なくとも $81/647$ 倍です。各正方形の辺長は任意の正の実数です。空の族と同じ正方形を複数回含む添字付きの族も扱います。
+# A lower bound of 81/647 for Radó's covering problem
 
-## 定理の範囲
+From any finite family of axis-parallel closed squares, we select a subfamily whose squares **do not touch even along an edge or at a vertex**. The sum of their areas is at least $81/647$ times the Lebesgue area of the union of the original family. Each side length can be any positive real number. The result includes the empty family and indexed families in which the same square occurs more than once.
 
-名前空間は `RadoCoveringProblem` です。$F$ を有限添字集合、$S_i$ を正方形、$D=647/81$ とします。
+## Scope of the theorems
 
-| 定理 | 結論 |
+The namespace is `RadoCoveringProblem`. Let $F$ be a finite index set, let $S_i$ be the squares, and set $D=647/81$.
+
+| Theorem | Conclusion |
 | --- | --- |
-| `covering_budget` | 互いに交わらない $T\subseteq F$ があり、$\lvert\bigcup_{i\in F} S_i\rvert\le D\sum_{i\in T}\lvert S_i\rvert$ |
-| `unionArea_budget` | 元の `ENNReal` の測度でも同じ上界が成立 |
-| `rado_covering_closed` | 閉集合の `Disjoint` と $81/647$ の面積保証を同時に満たす部分族が存在 |
-| `maxDisjointArea_lower` | 原典の最大値にも任意面積で同じ下界が成立 |
+| `covering_budget` | There is a $T\subseteq F$ indexing pairwise disjoint squares such that $\lvert\bigcup_{i\in F} S_i\rvert\le D\sum_{i\in T}\lvert S_i\rvert$ |
+| `unionArea_budget` | The same upper bound holds for the original `ENNReal`-valued measure |
+| `rado_covering_closed` | A subfamily satisfies both `Disjoint` for the closed sets and the $81/647$ area guarantee |
+| `maxDisjointArea_lower` | The same lower bound holds for the maximum in the original formulation for families of arbitrary union area |
 | `rado_covering_problem_lower_bound` | $81/647\le\mathrm{radoConstant}$ |
 | `relative_improvement` | $81/647=(1/8)(1+1/647)$ |
 
-[原典の Lean ファイル](https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/RadoCoveringProblem.lean) の `Square`、`Square.toSet`、`Square.area`、`Square.InteriorDisjoint`、`unionArea`、`maxDisjointArea`、`radoRatios`、`radoConstant` を同じ定義で収録しています。原典の `InteriorDisjoint` は交差の面積がゼロであることを要求します。ここでは閉集合の交差が空であることを先に証明し、その帰結として面積ゼロを得ます。面積 1 の族に適用し、上限と下限の順序性を使います。原典が問う定数の厳密値の決定は範囲外です。
+The definitions of `Square`, `Square.toSet`, `Square.area`, `Square.InteriorDisjoint`, `unionArea`, `maxDisjointArea`, `radoRatios`, and `radoConstant` agree with those in the [original Lean file](https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/RadoCoveringProblem.lean). The original `InteriorDisjoint` requires the intersection to have area zero. Here we first prove that the intersection of the closed sets is empty, which implies that its area is zero. We apply the result to families whose union has area 1 and use the order properties of suprema and infima. Determining the exact value of the constant, as asked in the original problem, is outside the scope of this work.
 
-## 証明の流れ
+## Proof outline
 
-1. **正規化と除去条件**　最大の正方形を $[1,2]^2$ に移します。平行移動と正の一様拡大で交差関係が保存され、和集合と各正方形の面積が同じ率で変わることを示します。中央に交わる正方形族の和集合を $U$ とします。面積が $D$ 以下なら中央を選びます。
-2. **四方向の欠損**　$|U|>D$ のとき、外枠 $[0,3]^2$ との隙間を左、右、下、上の順に $l,r,b,t$ とします。外接長方形の面積から各隙間は $17/50$ 以下です。横の切断位置を $1-r,2+l$、縦を $1-t,2+b$ として、九つの長方形で $U$ を覆います。切断線上を中央側で扱うので帯には狭義不等号を使えます。
-3. **方向の選択**　帯ごとに両端の隙間を $17/50$ で切り詰めて $a,c$ とし、対面の隙間を $d$ とします。$s=a+c+d$ とおきます。九つの長方形の面積和を展開し、四隅で生じる差の二乗の非負性を用いると次の式を得ます。
+1. **Normalization and removal criterion**. We map a largest square to $[1,2]^2$. We show that translation and uniform scaling by a positive factor preserve intersections and multiply the area of the union and the areas of the individual squares by the same factor. Let $U$ be the union of the squares meeting the central square. If its area is at most $D$, we select the central square.
+2. **Deficits in four directions**. When $|U|>D$, denote the gaps from the union to the left, right, bottom, and top sides of the outer frame $[0,3]^2$ by $l,r,b,t$, respectively. The area of the bounding rectangle shows that each gap is at most $17/50$. Cutting at $1-r,2+l$ along the horizontal axis and $1-t,2+b$ along the vertical axis gives nine rectangles covering $U$. Assigning the cutting lines to the central side lets us use strict inequalities for the strips.
+3. **Choosing a direction**. For each strip, cap the gaps at its two ends at $17/50$ and denote the resulting values by $a,c$. Let $d$ be the gap on the opposite side. Set $s=a+c+d$. Expanding the sum of the areas of the nine rectangles and using the nonnegativity of the squared differences at the four corners gives
 
 $$
 H(a,c,d)=s-s^2/2+d^2/2+ac,\qquad
 9-|U|\geq\sum H+2(l+r)(b+t).
 $$
 
-四方向すべてで次の狭義不等式が失敗すると、右辺が $9-D$ 以上になります。したがって少なくとも一方向で成立します。
+If the following strict inequality failed in all four directions, the right-hand side above would be at least $9-D$. The inequality therefore holds in at least one direction.
 
 $$
 H(a,c,d)<\frac{41}{162}-\frac{189}{50000}
 +\frac32\max(3/50-d,0)^2+\frac9{100}\min(a,c).
 $$
 
-4. **三枚の取り出し**　この不等式から $s<3/10$ を得ると切り詰めは働きません。帯と交わる正方形の集合は有限なので、両端を実現する二枚を直接選べます。対面の端を実現する一枚を加えます。下の帯を例にとると、両端の二枚は横方向で離れ、対面の一枚は両方から縦方向で離れます。四方向は座標の交換と反転で統一します。
-5. **拡大した和集合の評価**　選んだ三枚を各方向に 1 だけ拡大すれば、そのいずれかと交わる残りの正方形をすべて覆えます。各軸への射影は共通区間 $[1,2]$ を含みます。この区間から左右に出る長さを別々に扱い、交差では各長さが最小値になることを使います。包除原理で、辺長を $x_i$、その最小値を $m$ として次の上界を得ます。
+4. **Selecting three squares**. The inequality implies $s<3/10$, so the cap has no effect. Since only finitely many squares meet the strip, we can choose two that attain its two extremes. We add a square attaining the extreme on the opposite side. For the bottom strip, for example, the two end squares are separated horizontally, and the opposite square is separated vertically from both. Swapping and reflecting coordinates gives a uniform treatment of all four directions.
+5. **Bounding the enlarged union**. Enlarging each of the three selected squares by 1 in every direction covers all remaining squares that meet any of the three. The projections of the enlarged squares onto each axis contain the common interval $[1,2]$. We treat the lengths extending to the left and right of this interval separately. For an intersection, each length is the minimum of the corresponding lengths. Writing $x_i$ for the side lengths and $m$ for their minimum, inclusion–exclusion gives the following upper bound.
 
 $$
 \left|\bigcup_i S_i^+\right|\leq\sum_i (x_i+2)^2-4-2m\leq D\sum_i x_i^2.
 $$
 
-後半は $x_1\ge1-a, x_2\ge1-c, x_3\ge1-d$ を使います。$s\le23/80$、それを超えて横の隙間が最大、対面の隙間が最大の三場合に分けます。後二者ではそれぞれ $57/5$ と $2(D-1)$ を乗数として平方完成します。凹二次式の区間評価には両端からの距離の積の非負性を使います。係数の計算はすべて有理数で行います。
+The second inequality uses $x_1\ge1-a, x_2\ge1-c, x_3\ge1-d$. We consider three cases. The first is $s\le23/80$. Above this threshold we distinguish whether a lateral gap or the opposite gap is largest. In the latter two cases we complete the square with multipliers $57/5$ and $2(D-1)$, respectively. To bound a concave quadratic on an interval, we use the nonnegativity of the product of the distances to the two endpoints. All coefficient calculations use rational arithmetic.
 
-6. **有限帰納法**　選んだ部分族と接触するものをすべて除き、残りに帰納法を適用します。除いた部分と残りの和集合の面積は劣加法性で比較します。選択面積は互いに素な添字集合にわたる和として加算できます。
+6. **Finite induction**. We remove all squares that meet the selected subfamily and apply induction to the remainder. Subadditivity relates the area of the full union to the union areas of the removed and remaining squares. The selected areas add as sums over disjoint index sets.
 
-## ファイル構成
+## Files
 
-| ファイル | 内容 |
+| File | Contents |
 | --- | --- |
-| `Rado/Basic.lean`, `Rado/Measure/Area.lean` | 原典の定義、定数、長方形の面積 |
-| `Rado/Geometry.lean`, `Rado/Normalize.lean` | 向き付き座標、有限極値、相似変換 |
-| `Rado/Deficit.lean`, `Rado/Penalty.lean` | 九つの長方形と四方向の不等式 |
-| `Rado/FinalInequality.lean` | $s$ の制限、平方完成、辺長の単調性 |
-| `Rado/FourDirections.lean`, `Rado/EnlargedUnion.lean` | 閉正方形の分離、拡大和集合の面積 |
-| `Rado/Selection.lean`, `Rado/Main.lean` | 一回の選択、有限帰納法、原典の下界 |
-| `Rado.lean` | 公開定理の読み込みと公理依存の出力 |
+| `Rado/Basic.lean`, `Rado/Measure/Area.lean` | Original definitions, constants, and areas of rectangles |
+| `Rado/Geometry.lean`, `Rado/Normalize.lean` | Oriented coordinates, extrema of finite sets, and similarities |
+| `Rado/Deficit.lean`, `Rado/Penalty.lean` | The nine rectangles and the inequalities for the four directions |
+| `Rado/FinalInequality.lean` | Bounds on $s$, completing the square, and monotonicity in the side lengths |
+| `Rado/FourDirections.lean`, `Rado/EnlargedUnion.lean` | Separation of closed squares and area of the enlarged union |
+| `Rado/Selection.lean`, `Rado/Main.lean` | One selection step, finite induction, and the lower bound in the original formulation |
+| `Rado.lean` | Imports the public theorems and prints their axiom dependencies |
 
-## 数値比較
+## Numerical comparison
 
-| 比較対象 | 下界の目安 |
+| Reference | Approximate lower bound |
 | --- | ---: |
 | [Bereg–Dumitrescu–Jiang](https://adriandumitrescu.org/rado.pdf) | $1/8.4797\ldots$ |
-| 依頼時の比較値（Dall’Ara–Dumitrescu / Kravatskiy） | $1/8=0.125$ |
-| 本形式化 | $81/647\approx0.1251931994$ |
+| Benchmark supplied with the request (Dall’Ara–Dumitrescu / Kravatskiy) | $1/8=0.125$ |
+| This formalization | $81/647\approx0.1251931994$ |
 
-$1/8$ との差は $1/5176$ で、相対増分は $1/647$（約 $0.15456$%）です。比較表は背景情報です。$1/8$ の著者帰属は依頼に基づいており、独立に確認できていません。証明はこれらの既存下界を仮定しません。新規性や最良記録については主張しません。
+The difference from $1/8$ is $1/5176$, a relative increase of $1/647$ (approximately $0.15456$%). The table provides background information. The attribution of $1/8$ comes from the request and has not been independently verified. The proof assumes none of these earlier lower bounds. We make no claim of novelty or of a best-known result.
 
-## 再現方法
+## Reproduction
 
-Lean と Mathlib はともに v4.37.0 に固定しています。Mathlib のリビジョンは `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` です。別の形式化リポジトリや外部の計算証明書は不要です。初回は依存パッケージを取得できるネットワークと Lean のツールチェーンが必要です。
+Lean and Mathlib are both pinned to v4.37.0. The Mathlib revision is `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. No other formalization repository or external computational certificate is required. The first run requires a Lean toolchain and network access to fetch dependencies.
 
 ```sh
 lake exe cache get Mathlib.MeasureTheory.Measure.Real Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar Mathlib.Tactic.Linarith Mathlib.Tactic.Ring Mathlib.Tactic.Positivity Mathlib.Tactic.FieldSimp Mathlib.Tactic.NormNum
@@ -79,20 +81,20 @@ lake env lean Rado.lean
 LEAN_NUM_THREADS=1 lake env bash verification/replay.sh
 ```
 
-## 検証記録
+## Verification record
 
-Lean v4.37.0 で測度論を含む Mathlib のビルド済みキャッシュを利用できたため、この組み合わせを採用しました。本プロジェクトのビルド出力がない作業ディレクトリで、依存パッケージのローカルキャッシュを指定して検証しました。配布物には標準の依存先と固定リビジョンを記録し、環境固有の指定とキャッシュを除いています。
+We chose this combination because a prebuilt Mathlib cache that included measure theory was available for Lean v4.37.0. We verified the project in a working directory with no prior project build output, using a local cache for the dependencies. The distribution records the standard dependency sources and pinned revisions and excludes environment-specific settings and caches.
 
-| 検証 | 結果 | 記録 |
+| Check | Result | Record |
 | --- | --- | --- |
-| クリーンビルド | Lean 12ファイル、エラー0件、警告0件 | [build.log](verification/build.log) |
-| 公理依存 | 6定理のすべてで `propext`, `Classical.choice`, `Quot.sound` のみ | [axioms.txt](verification/axioms.txt) |
-| カーネルによる再検査 | 定義または証明を含む全11モジュールが合格 | [leanchecker.log](verification/leanchecker.log) |
-| ソース検査 | 全12ファイルで指定の禁止トークン0件 | [source-scan.txt](verification/source-scan.txt) |
-| 原典との照合 | 分類属性と外側の空白を除き、定義群から面積補題までバイト一致 | [definitions.txt](verification/definitions.txt) |
+| Clean build | 12 Lean files, 0 errors, 0 warnings | [build.log](verification/build.log) |
+| Axiom dependencies | All 6 theorems depend only on `propext`, `Classical.choice`, `Quot.sound` | [axioms.txt](verification/axioms.txt) |
+| Kernel recheck | All 11 modules containing definitions or proofs passed | [leanchecker.log](verification/leanchecker.log) |
+| Source scan | All 12 files scanned, 0 occurrences of the specified forbidden tokens | [source-scan.txt](verification/source-scan.txt) |
+| Comparison with the original | Byte-for-byte match from the definitions through the area lemma, excluding classification attributes and surrounding whitespace | [definitions.txt](verification/definitions.txt) |
 
-`leanchecker` は全モジュールを並列に処理する実行が終了コード137で停止したため、[replay.sh](verification/replay.sh) で個別に実行しました。集約用の `Rado.lean` は新しい宣言を含みません。そこでの公理出力を単独でも取得し、ビルド時の出力と照合しました。
+Running `leanchecker` on all modules in parallel ended with exit code 137, so we checked the modules individually using [replay.sh](verification/replay.sh). The aggregate module `Rado.lean` contains no new declarations. We also obtained its axiom output separately and compared it with the build output.
 
-## ライセンス
+## License
 
-Apache License 2.0。原典由来の箇所と変更内容は `NOTICE` に記載しています。
+Apache License 2.0. `NOTICE` identifies the portions derived from the original source and describes the changes.
