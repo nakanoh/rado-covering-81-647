@@ -1,0 +1,7 @@
+Source https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/RadoCoveringProblem.lean
+Git blob 4607e3dc594179c6b712ec1d2e98aeb278276a82
+Local Rado/Basic.lean
+Compared the contiguous text from the documentation of Square through the proof of Square.volume_toSet.
+Only the upstream category/AMS attribute lines were removed and outer whitespace stripped.
+Byte comparison passed. This is a source comparison, not a build of the upstream repository.
+SHA-256 of the normalized block f13e04fd270b1d45a4992e490032aa19cfac2bc60e274f6aa467c5ebab6cbbb8
