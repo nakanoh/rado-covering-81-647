@@ -22,9 +22,9 @@ jobs:
       - name: Check tracked Lean sources for prohibited tokens
         run: |
           set -euo pipefail
-          git ls-files --error-unmatch -- '*.lean'
+          git ls-files --error-unmatch -- '*.lean' ':!Challenge.lean'
           pattern='sorry|admit|native_decide|unsafe|axiom|sorryAx|implemented_by|extern'
-          if LC_ALL=C git grep -n -a -E -w "$pattern" -- '*.lean'; then
+          if LC_ALL=C git grep -n -a -E -w "$pattern" -- '*.lean' ':!Challenge.lean'; then
             echo '::error::Prohibited token in a Lean source file.'
             exit 1
           else
@@ -43,6 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           lake --wfail build
+          lake build Challenge
 
       - name: Verify the axiom sets of all six public theorems
         run: |

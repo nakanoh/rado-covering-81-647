@@ -1,6 +1,6 @@
 name = "rado-covering-81-647"
 version = "1.0.0"
-defaultTargets = ["Rado"]
+defaultTargets = ["Rado", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,9 @@ rev = "v4.37.0"
 
 [[lean_lib]]
 name = "Rado"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Challenge"

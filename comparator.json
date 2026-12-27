@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "RadoCoveringProblem.Palomar.rado_covering_closed",
+    "RadoCoveringProblem.Palomar.maxDisjointArea_lower",
+    "RadoCoveringProblem.Palomar.rado_covering_problem_lower_bound",
+    "RadoCoveringProblem.Palomar.relative_improvement"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
