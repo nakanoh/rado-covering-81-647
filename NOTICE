@@ -1,0 +1,11 @@
+Radó covering problem, lower bound 81/647
+
+Rado/Basic.lean incorporates definitions and the square volume lemma from
+Google DeepMind's Formal Conjectures.
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0.
+
+Source revision d3dbc6f0a6e87ee69238d653b045db30ca5a6c63
+FormalConjectures/Wikipedia/RadoCoveringProblem.lean
+The imports, section setup and annotations were adapted for a standalone
+Mathlib project. The definitions of the square and ratios are unchanged.
