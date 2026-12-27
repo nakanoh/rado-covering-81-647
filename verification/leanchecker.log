@@ -1,0 +1,35 @@
+LEAN_NUM_THREADS=1 lake env bash verification/replay.sh
+leanchecker --verbose Rado.Basic
+replaying Rado.Basic
+Rado.Basic OK
+leanchecker --verbose Rado.Measure.Area
+replaying Rado.Measure.Area
+Rado.Measure.Area OK
+leanchecker --verbose Rado.Geometry
+replaying Rado.Geometry
+Rado.Geometry OK
+leanchecker --verbose Rado.Normalize
+replaying Rado.Normalize
+Rado.Normalize OK
+leanchecker --verbose Rado.Deficit
+replaying Rado.Deficit
+Rado.Deficit OK
+leanchecker --verbose Rado.Penalty
+replaying Rado.Penalty
+Rado.Penalty OK
+leanchecker --verbose Rado.EnlargedUnion
+replaying Rado.EnlargedUnion
+Rado.EnlargedUnion OK
+leanchecker --verbose Rado.FinalInequality
+replaying Rado.FinalInequality
+Rado.FinalInequality OK
+leanchecker --verbose Rado.FourDirections
+replaying Rado.FourDirections
+Rado.FourDirections OK
+leanchecker --verbose Rado.Selection
+replaying Rado.Selection
+Rado.Selection OK
+leanchecker --verbose Rado.Main
+replaying Rado.Main
+Rado.Main OK
+Exit status 0
