@@ -1,0 +1,23 @@
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Lake version 5.0.0-src+8ace68f (Lean version 4.37.0)
+lake --wfail build
+✔ [5319/5343] Built Rado.Basic (69s)
+✔ [5321/5343] Built Rado.Measure.Area (1.5s)
+✔ [5323/5343] Built Rado.EnlargedUnion (4.3s)
+✔ [5324/5343] Built Rado.FinalInequality (5.9s)
+✔ [5325/5343] Built Rado.Geometry (5.8s)
+✔ [5329/5343] Built Rado.Deficit (6.5s)
+✔ [5331/5343] Built Rado.Normalize (2.1s)
+✔ [5333/5343] Built Rado.Penalty (2.6s)
+✔ [5335/5343] Built Rado.FourDirections (1.0s)
+✔ [5337/5343] Built Rado.Selection (1.4s)
+✔ [5339/5343] Built Rado.Main (4.0s)
+ℹ [5341/5343] Built Rado (7.5s)
+info: Rado.lean:7:0: 'RadoCoveringProblem.covering_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rado.lean:8:0: 'RadoCoveringProblem.unionArea_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rado.lean:9:0: 'RadoCoveringProblem.rado_covering_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rado.lean:10:0: 'RadoCoveringProblem.maxDisjointArea_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rado.lean:11:0: 'RadoCoveringProblem.rado_covering_problem_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rado.lean:12:0: 'RadoCoveringProblem.relative_improvement' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (5343 jobs).
+Exit status 0
