@@ -1,4 +1,4 @@
-schema_version: "0.4"
+version: "v0.4"
 
 project:
   name: "A lower bound of 81/647 for Radó's covering problem"
