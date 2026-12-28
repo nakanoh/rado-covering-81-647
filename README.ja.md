@@ -75,11 +75,18 @@ Lean と Mathlib はともに v4.37.0 に固定しています。Mathlib のリ�
 ```sh
 lake exe cache get Mathlib.MeasureTheory.Measure.Real Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar Mathlib.Tactic.Linarith Mathlib.Tactic.Ring Mathlib.Tactic.Positivity Mathlib.Tactic.FieldSimp Mathlib.Tactic.NormNum
 lake --wfail build
+lake build Challenge
 lake env lean Rado.lean
 LEAN_NUM_THREADS=1 lake env bash verification/replay.sh
 ```
 
-## 検証記録
+[CI](.github/workflows/ci.yml) では、一覧自身を除く全追跡ファイルを `sha256sum --check --strict SHA256SUMS` で照合します。`python3 verification/check_sources.py` で提出形式と追跡ファイルを検査します。再検査スクリプトでは `leanchecker` の出力と追跡対象の Lean 全14本を突き合わせます。
+
+別の Linux ジョブでクリーンなチェックアウトから同じ Mathlib の依存モジュールを取得し、標準の Bubblewrap サンドボックスで `lake comparator --json` を実行します。[comparator.json](comparator.json) の4定理を [Challenge.lean](Challenge.lean) の宣言と比較します。証明のプレースホルダーは比較用の宣言だけにあり、[Solution.lean](Solution.lean) は `Rado.Main` の証明を使います。
+
+## 初回の検証記録
+
+以下は比較用の2モジュールを追加する前の記録です。現行コミットの全検査は [GitHub Actions](https://github.com/nakanoh/rado-covering-81-647/actions/workflows/ci.yml) で確認できます。
 
 Lean v4.37.0 で測度論を含む Mathlib のビルド済みキャッシュを利用できたため、この組み合わせを採用しました。本プロジェクトのビルド出力がない作業ディレクトリで、依存パッケージのローカルキャッシュを指定して検証しました。配布物には標準の依存先と固定リビジョンを記録し、環境固有の指定とキャッシュを除いています。
 
