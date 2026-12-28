@@ -8,9 +8,13 @@ on:
 permissions:
   contents: read
 
+env:
+  LEAN_NUM_THREADS: '2'
+
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
@@ -19,31 +23,39 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check tracked Lean sources for prohibited tokens
-        run: |
-          set -euo pipefail
-          git ls-files --error-unmatch -- '*.lean' ':!Challenge.lean'
-          pattern='sorry|admit|native_decide|unsafe|axiom|sorryAx|implemented_by|extern'
-          if LC_ALL=C git grep -n -a -E -w "$pattern" -- '*.lean' ':!Challenge.lean'; then
-            echo '::error::Prohibited token in a Lean source file.'
-            exit 1
-          else
-            # Only status 1 means that grep found no matches.
-            status=$?
-            [[ "$status" == 1 ]] || exit "$status"
-          fi
+      - name: Verify SHA256SUMS
+        run: sha256sum --check --strict SHA256SUMS
 
-      - name: Set up Lean and fetch the Mathlib cache
+      - name: Check module layout, comparison targets, prohibited tokens, secrets and temporary files
+        run: python3 verification/check_sources.py
+
+      - name: Set up the pinned Lean toolchain
         uses: leanprover/lean-action@v1
         with:
-          use-mathlib-cache: 'true'
+          auto-config: 'false'
+          use-github-cache: 'false'
+          use-mathlib-cache: 'false'
           build: 'false'
+          test: 'false'
+          lint: 'false'
+
+      - name: Fetch the imported Mathlib modules
+        run: |
+          lean --version
+          lake --version
+          mapfile -t mods < <(git grep -h '^public import Mathlib\.' -- '*.lean' | awk '{print $3}' | sort -u)
+          test "${#mods[@]}" -gt 0
+          lake exe cache get "${mods[@]}"
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = b19a33db3379b26e9dd8e640ee93c4f0548fca0a
 
       - name: Build with warnings treated as errors
         run: |
           set -euo pipefail
+          ulimit -s 65536
           lake --wfail build
-          lake build Challenge
+
+      - name: Compile the separate Challenge template
+        run: lake build Challenge
 
       - name: Verify the axiom sets of all six public theorems
         run: |
@@ -83,3 +95,86 @@ jobs:
               sys.exit(f"Missing axiom reports: {sorted(pending)}")
           print("Verified all six theorems against the three standard axioms.")
           PY
+
+      - name: Replay every tracked Lean module with leanchecker
+        run: lake env bash verification/replay.sh
+
+      - name: Check the tree after verification
+        run: |
+          sha256sum --check --strict --quiet SHA256SUMS
+          git diff --exit-code HEAD --
+
+  comparator:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Verify SHA256SUMS
+        run: sha256sum --check --strict SHA256SUMS
+
+      - name: Prepare the standard Linux sandbox
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          test "$(id -u)" -ne 0
+          test "$(command -v bwrap)" = /usr/bin/bwrap
+          bwrap --version
+          bwrap --unshare-all --ro-bind / / -- /usr/bin/true
+          test ! -e .lake
+
+      - name: Set up the pinned Lean toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          use-github-cache: 'false'
+          use-mathlib-cache: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+
+      - name: Fetch the imported Mathlib modules
+        run: |
+          lean --version
+          lake --version
+          mapfile -t mods < <(git grep -h '^public import Mathlib\.' -- '*.lean' | awk '{print $3}' | sort -u)
+          test "${#mods[@]}" -gt 0
+          lake exe cache get "${mods[@]}"
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = b19a33db3379b26e9dd8e640ee93c4f0548fca0a
+
+      - name: Run lake comparator in the standard sandbox
+        run: |
+          set -euo pipefail
+          ulimit -s 65536
+          unset COMPARATOR_BWRAP
+          test ! -e .lake/build/lib/lean
+          lake comparator --json | tee "$RUNNER_TEMP/comparison.json"
+          python3 - "$RUNNER_TEMP/comparison.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          result = json.loads(Path(sys.argv[1]).read_text())
+          if result["sandboxed"] is not True or result["judgement"] != "accepted":
+              sys.exit("A sandboxed acceptance is required")
+          report = result["report"]
+          if report["config"]["theorem_names"] != json.loads(Path("comparator.json").read_text())["theorem_names"]:
+              sys.exit("Comparator checked different theorems")
+          for stage in ("compare_statements", "check_axioms"):
+              if report[stage]["judgement"] != "success":
+                  sys.exit(f"Failed stage {stage}")
+          if report["kernel_reports"]["Lean default"]["judgement"] != "success":
+              sys.exit("Kernel check failed")
+          print("Accepted all four targets in the standard sandbox.")
+          PY
+
+      - name: Check the tree after comparison
+        run: |
+          sha256sum --check --strict --quiet SHA256SUMS
+          git diff --exit-code HEAD --
