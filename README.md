@@ -77,11 +77,18 @@ Lean and Mathlib are both pinned to v4.37.0. The Mathlib revision is `b19a33db33
 ```sh
 lake exe cache get Mathlib.MeasureTheory.Measure.Real Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar Mathlib.Tactic.Linarith Mathlib.Tactic.Ring Mathlib.Tactic.Positivity Mathlib.Tactic.FieldSimp Mathlib.Tactic.NormNum
 lake --wfail build
+lake build Challenge
 lake env lean Rado.lean
 LEAN_NUM_THREADS=1 lake env bash verification/replay.sh
 ```
 
-## Verification record
+The [CI workflow](.github/workflows/ci.yml) checks the hashes of all tracked files except the manifest itself with `sha256sum --check --strict SHA256SUMS`. Run `python3 verification/check_sources.py` to check the submission layout and scan tracked files. The replay script compares the modules reported by `leanchecker` with all 14 tracked Lean files.
+
+A separate Linux job starts from a clean checkout, fetches the same Mathlib dependencies, and runs `lake comparator --json` with the standard Bubblewrap sandbox. It checks the four targets in [comparator.json](comparator.json) against the statements in [Challenge.lean](Challenge.lean). Only the statement templates have placeholders. The proofs in [Solution.lean](Solution.lean) use the original results in `Rado.Main`.
+
+## Original verification record
+
+The logs below predate the two comparison modules. See [GitHub Actions](https://github.com/nakanoh/rado-covering-81-647/actions/workflows/ci.yml) for the full checks on the current commit.
 
 We chose this combination because a prebuilt Mathlib cache that included measure theory was available for Lean v4.37.0. We verified the project in a working directory with no prior project build output, using a local cache for the dependencies. The distribution records the standard dependency sources and pinned revisions and excludes environment-specific settings and caches.
 
