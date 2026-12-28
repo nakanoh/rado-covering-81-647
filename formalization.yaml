@@ -1,0 +1,67 @@
+schema_version: "0.4"
+
+project:
+  name: "A lower bound of 81/647 for Radó's covering problem"
+  description: >-
+    Every finite family of axis-parallel closed squares admits a pairwise
+    disjoint subfamily with total area at least 81/647 times the area of
+    the original union. This gives a lower bound for Radó's constant.
+    The exact value of the constant remains outside the scope of the proof.
+  license: "Apache-2.0"
+  authors: ["Hirofumi Nakano"]
+  responsible_maintainers: ["Hirofumi Nakano"]
+
+classification:
+  arxiv: ["math.MG"]
+  msc2020: ["52C15"]
+
+sources:
+  - title: "A lower bound of 81/647 for Radó's covering problem"
+    type: "project README"
+    location: "https://github.com/nakanoh/rado-covering-81-647/blob/03d2332924cfcd03697f6cd035b663ec80e10d66/README.md"
+    relationship: "formalizes"
+  - title: "Radó's covering problem"
+    authors: ["The Formal Conjectures Authors"]
+    type: "other"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/RadoCoveringProblem.lean"
+    relationship: "adapts"
+    note: "Definitions and the square area lemma in Rado.Basic. See NOTICE."
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "OpenAI Codex"
+      models: ["GPT-6"]
+
+review:
+  status: "AI-assisted formalization. No independent peer review claimed."
+
+verification:
+  scope: >-
+    The four declarations in Solution and their proof dependencies.
+    Challenge contains four statement templates for comparison only.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+declarations:
+  - lean: "RadoCoveringProblem.Palomar.rado_covering_closed"
+    module: "Solution"
+    status: "proved"
+    note: "The selected closed squares have empty pairwise intersections."
+  - lean: "RadoCoveringProblem.Palomar.maxDisjointArea_lower"
+    module: "Solution"
+    status: "proved"
+    note: "The 81/647 bound holds for the maximum with interior disjointness."
+  - lean: "RadoCoveringProblem.Palomar.rado_covering_problem_lower_bound"
+    module: "Solution"
+    status: "proved"
+    note: "Radó's constant is at least 81/647."
+  - lean: "RadoCoveringProblem.Palomar.relative_improvement"
+    module: "Solution"
+    status: "proved"
+    note: "The relative increase over 1/8 is 1/647."
+
+acknowledgements: >-
+  The proof uses Lean and Mathlib. The original definitions are adapted
+  from Formal Conjectures under the Apache License 2.0.
